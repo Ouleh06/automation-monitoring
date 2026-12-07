@@ -228,7 +228,7 @@ def login():
         """<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Inloggen</title>
         <style>body{background:#0b1220;color:#eef4ff;font-family:Arial;display:flex;
         justify-content:center;align-items:center;height:100vh;margin:0}
-        form{background:#141f30;padding:32px;border-radius:16px;border:1px solid #273449;width:320px}
+        form{background:#141f30;padding:32px;border-radius:16px;width:320px}
         input,button{width:100%;padding:10px;margin:8px 0;border-radius:8px;box-sizing:border-box}
         input{background:#0f1a2a;border:1px solid #273449;color:#eef4ff}
         button{background:#5eead4;color:#0b1220;font-weight:bold;border:none;cursor:pointer}
@@ -287,7 +287,7 @@ def gebruikers():
         input,select,button{padding:8px;border-radius:6px;background:#141f30;color:#eef4ff}
         button{background:#5eead4;color:#0b1220;font-weight:bold;cursor:pointer}
         </style></head><body>
-        <p>Ingelogd als <b>{{ g }}</b> | <a href="/">Dashboard</a> | <a href="/logout">Uitloggen</a></p>
+        <p><b>{{ g }}</b> | <a href="/">Dashboard</a> | <a href="/logout">Uitloggen</a></p>
         <h2>Gebruikersbeheer</h2><p style="color:#5eead4">{{ melding }}</p>
         <table><tr><th>Gebruiker</th><th>Rol</th><th>Actie</th></tr>
         {% for u in lijst %}<tr><td>{{ u['gebruikersnaam'] }}</td><td>{{ u['rol'] }}</td>
@@ -448,7 +448,8 @@ def overview():
                 cur.execute(
                     """
                     SELECT timestamp, cpu_percent, ram_percent, disk_free_gb,
-                           disk_percent, uptime_seconds, process_count, users_logged_in, net_sent_mb, net_recv_mb
+                           disk_percent, uptime_seconds, process_count, users_logged_in,
+                           net_sent_mb, net_recv_mb
                     FROM metingen WHERE agent_id = %s
                     ORDER BY timestamp DESC LIMIT %s
                     """,
