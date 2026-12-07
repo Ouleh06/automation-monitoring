@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module security_module</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title">security_module</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/app/security_module.py">/app/security_module.py</a></td></tr></table>
+    <p><span class="code">Eigen&nbsp;module&nbsp;voor&nbsp;gebruikersauthenticatie&nbsp;en&nbsp;digitale&nbsp;agent-handtekeningen.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="hashlib.html">hashlib</a><br>
+</td><td class="multicolumn"><a href="hmac.html">hmac</a><br>
+</td><td class="multicolumn"><a href="os.html">os</a><br>
+</td><td class="multicolumn"><a href="time.html">time</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-controleer_wachtwoord"><strong>controleer_wachtwoord</strong></a>(wachtwoord_hash, wachtwoord)</dt><dd><span class="code">Controleer&nbsp;of&nbsp;het&nbsp;ingevoerde&nbsp;wachtwoord&nbsp;overeenkomt&nbsp;met&nbsp;de&nbsp;opgeslagen&nbsp;hash.</span></dd></dl>
+ <dl><dt><a name="-haal_hmac_basis"><strong>haal_hmac_basis</strong></a>()</dt><dd><span class="code">Haal&nbsp;de&nbsp;gedeelde&nbsp;HMAC-waarde&nbsp;op&nbsp;uit&nbsp;de&nbsp;environment.</span></dd></dl>
+ <dl><dt><a name="-hash_wachtwoord"><strong>hash_wachtwoord</strong></a>(wachtwoord)</dt><dd><span class="code">Maak&nbsp;een&nbsp;veilige&nbsp;wachtwoord-hash&nbsp;aan.</span></dd></dl>
+ <dl><dt><a name="-maak_handtekening"><strong>maak_handtekening</strong></a>(hostname, timestamp_str, cpu_val, ram_val)</dt><dd><span class="code">Bereken&nbsp;een&nbsp;HMAC-SHA256&nbsp;handtekening&nbsp;voor&nbsp;een&nbsp;agent-meting.<br>
+&nbsp;<br>
+&gt;&gt;&gt;&nbsp;sig&nbsp;=&nbsp;<a href="#-maak_handtekening">maak_handtekening</a>('pc1',&nbsp;'1700000000',&nbsp;20.5,&nbsp;45.0)<br>
+&gt;&gt;&gt;&nbsp;len(sig)<br>
+64</span></dd></dl>
+ <dl><dt><a name="-valideer_handtekening"><strong>valideer_handtekening</strong></a>(hostname, timestamp_str, cpu_val, ram_val, ontvangen_sig)</dt><dd><span class="code">Controleer&nbsp;of&nbsp;het&nbsp;bericht&nbsp;recent&nbsp;is&nbsp;en&nbsp;een&nbsp;geldige&nbsp;digitale&nbsp;handtekening&nbsp;heeft.<br>
+&nbsp;<br>
+&gt;&gt;&gt;&nbsp;<a href="#-valideer_handtekening">valideer_handtekening</a>('pc1',&nbsp;'100',&nbsp;20.5,&nbsp;45.0,&nbsp;'ongeldig')<br>
+(False,&nbsp;'Bericht&nbsp;is&nbsp;te&nbsp;oud')</span></dd></dl>
+</td></tr></table>
+</body></html>

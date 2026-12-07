@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automation | Monitoring</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1220; color: #eef4ff; font-family: Arial, sans-serif; }
+    main { max-width: 1200px; margin: auto; padding: 36px 24px; }
+    .topbar { display: flex; justify-content: flex-end; gap: 16px; margin-bottom: 16px; font-size: 14px; }
+    .topbar a { color: #5eead4; text-decoration: none; }
+    .eyebrow { color: #5eead4; text-transform: uppercase; letter-spacing: 3px; font-size: 12px; font-weight: bold; }
+    h1 { margin: 12px 0; font-size: clamp(32px, 5vw, 52px); }
+    .description { color: #a7b4c9; margin-bottom: 32px; }
+    .summary { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; }
+    .summary-box, .agent { border: 1px solid #273449; background: #141f30; border-radius: 16px; }
+    .summary-box { padding: 18px 24px; min-width: 190px; }
+    .summary-box strong { display: block; font-size: 28px; margin-bottom: 5px; }
+    .summary-box small, .muted { color: #a7b4c9; }
+    .section-title { font-size: 21px; margin: 28px 0 16px; }
+    .agent { padding: 24px; margin-bottom: 24px; }
+    .heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .heading h3 { margin: 0 0 7px; font-size: 20px; overflow-wrap: anywhere; }
+    .pill { padding: 6px 10px; border-radius: 30px; font-size: 12px; white-space: nowrap; }
+    .up { color: #5eead4; background: #124339; }
+    .down { color: #fca5a5; background: #4a2430; }
+    .chart-box { margin: 18px 0; background: #0f1a2a; border: 1px solid #273449; border-radius: 12px; padding: 10px; overflow-x: auto; }
+    .chart-box img { width: 100%; height: auto; display: block; }
+    .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+    .spec { background: #0f1a2a; border-radius: 12px; padding: 12px 14px; }
+    .spec small { display: block; color: #a7b4c9; font-size: 12px; margin-bottom: 4px; }
+    .spec b { font-size: 15px; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid #273449; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: #a7b4c9; font-weight: normal; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    tbody tr:hover { background: #1a2740; }
+    .warn { color: #fbbf24; }
+    .crit { color: #fca5a5; }
+    .notice { color: #a7b4c9; }
+    footer { margin-top: 30px; color: #8190a8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <span>Ingelogd als <b>{{ gebruiker }}</b></span>
+      <a href="/gebruikers">Gebruikersbeheer</a>
+      <a href="/logout">Uitloggen</a>
+    </div>
+    <div class="eyebrow">Sprint 6 &amp; 7 / Automation</div>
+    <h1>System Monitoring</h1>
+    <p class="description">Real-time grafieken en systeeminformatie van agents in MariaDB.</p>
+
+    <div class="summary">
+      <div class="summary-box"><strong id="online-count">–</strong><small>Systemen online</small></div>
+      <div class="summary-box"><strong id="total-count">–</strong><small>Systemen in database</small></div>
+      <div class="summary-box"><strong id="metingen-count">–</strong><small>Metingen opgeslagen</small></div>
+      <div class="summary-box"><strong>10 sec</strong><small>Live verversing</small></div>
+    </div>
+
+    <h2 class="section-title">Agents</h2>
+    <div id="agents"><p class="notice">Metingen laden...</p></div>
+    <footer>Automatische verversing iedere 10 seconden. Laatste update: <span id="updated">–</span></footer>
+  </main>
+  <script>
+    const container = document.getElementById('agents');
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+    const isNum = value => value !== null && value !== undefined && Number.isFinite(Number(value));
+    const number = (value, digits = 1) => isNum(value)
+      ? Number(value).toLocaleString('nl-NL', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+      : '–';
+    const whole = value => isNum(value) ? Number(value).toLocaleString('nl-NL') : '–';
+    const time = value => value ? new Date(value).toLocaleTimeString('nl-NL') : '–';
+    const dateTime = value => value ? new Date(value).toLocaleString('nl-NL') : '–';
+    const level = (value, warn, crit) => !isNum(value) ? '' : value >= crit ? 'crit' : value >= warn ? 'warn' : '';
+
+    function uptime(seconds) {
+      if (!isNum(seconds)) return '–';
+      const d = Math.floor(seconds / 86400), h = Math.floor(seconds % 86400 / 3600), m = Math.floor(seconds % 3600 / 60);
+      return d ? `${d}d ${h}u` : h ? `${h}u ${m}m` : `${m}m`;
+    }
+
+    function agentHtml(a) {
+      const last = a.metingen[0] || {};
+      const hour = a.laatste_uur || {};
+      const rows = a.metingen.map(m => `
+        <tr>
+          <td>${time(m.timestamp)}</td>
+          <td class="${level(m.cpu_percent, 70, 90)}">${number(m.cpu_percent)}%</td>
+          <td class="${level(m.ram_percent, 75, 90)}">${number(m.ram_percent)}%</td>
+          <td>${number(m.disk_free_gb)} GB</td>
+          <td class="${level(m.disk_percent, 80, 90)}">${number(m.disk_percent)}%</td>
+          <td>${whole(m.process_count)}</td>
+          <td>${whole(m.users_logged_in)}</td>
+          <td>${uptime(m.uptime_seconds)}</td>
+          <td>${number(m.net_sent_mb, 0)} / ${number(m.net_recv_mb, 0)}</td>
+        </tr>`).join('');
+
+      return `
+        <section class="agent">
+          <div class="heading">
+            <div>
+              <h3>${escapeHtml(a.hostname)}</h3>
+              <div class="muted">${escapeHtml(a.os_version || a.os)}</div>
+            </div>
+            <span class="pill ${a.online ? 'up' : 'down'}">${a.online ? '● Online' : '● Offline'}</span>
+          </div>
+          <div class="chart-box">
+            <img src="/api/grafiek/${a.id}.png?t=${Date.now()}" alt="Live grafieken ${escapeHtml(a.hostname)}">
+          </div>
+          <div class="specs">
+            <div class="spec"><small>IP-adres</small><b>${escapeHtml(a.ip_address || '–')}</b></div>
+            <div class="spec"><small>CPU-cores</small><b>${whole(a.cpu_cores)}</b></div>
+            <div class="spec"><small>RAM totaal</small><b>${number(a.ram_total_gb)} GB</b></div>
+            <div class="spec"><small>Schijf totaal</small><b>${number(a.disk_total_gb)} GB</b></div>
+            <div class="spec"><small>Uptime</small><b>${uptime(last.uptime_seconds)}</b></div>
+            <div class="spec"><small>CPU afgelopen uur</small><b>gem ${number(hour.cpu_gem)}% · max ${number(hour.cpu_max)}%</b></div>
+            <div class="spec"><small>RAM afgelopen uur</small><b>gem ${number(hour.ram_gem)}% · max ${number(hour.ram_max)}%</b></div>
+            <div class="spec"><small>Metingen in database</small><b>${whole(a.metingen_totaal)}</b></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tijd</th><th>CPU</th><th>RAM</th><th>Schijf vrij</th><th>Schijf vol</th>
+                  <th>Processen</th><th>Gebruikers</th><th>Uptime</th><th>Netwerk ↑/↓ MB</th>
+                </tr>
+              </thead>
+              <tbody>${rows || '<tr><td colspan="9">Nog geen metingen</td></tr>'}</tbody>
+            </table>
+          </div>
+          <div class="muted" style="margin-top:12px;font-size:12px">
+            Eerst gezien: ${dateTime(a.first_seen)} · Laatst gezien: ${dateTime(a.last_seen)}
+          </div>
+        </section>`;
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch('/api/overview', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Server reageert niet');
+        const { devices } = await response.json();
+        document.getElementById('online-count').textContent = devices.filter(d => d.online).length;
+        document.getElementById('total-count').textContent = devices.length;
+        document.getElementById('metingen-count').textContent =
+          devices.reduce((sum, d) => sum + (d.metingen_totaal || 0), 0).toLocaleString('nl-NL');
+        document.getElementById('updated').textContent = new Date().toLocaleTimeString('nl-NL');
+
+        container.innerHTML = devices.length
+          ? devices.map(agentHtml).join('')
+          : '<p class="notice">Nog geen meetgegevens. Controleer of de agents draaien.</p>';
+      } catch (error) {
+        container.innerHTML = '<p class="notice">Kan de gegevens niet laden. Controleer de Flask-server en de database.</p>';
+      }
+    }
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+</html>
