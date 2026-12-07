@@ -417,11 +417,13 @@ def receive_metrics():
             agent_id = cur.lastrowid
 
             columns = list(METRIC_FIELDS)
-            cur.execute(
-                f"INSERT INTO metingen (agent_id, timestamp, {', '.join(columns)}) "
-                f"VALUES (%s, %s, {', '.join(['%s'] * len(columns))})",
-                (agent_id, now, *[metrics[c] for c in columns]),
+            sql = (
+                "INSERT INTO metingen (agent_id, timestamp, cpu_percent, ram_percent, "
+                "disk_free_gb, disk_percent, uptime_seconds, process_count, "
+                "users_logged_in, net_sent_mb, net_recv_mb) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
             )
+            cur.execute(sql, (agent_id, now, *[metrics[c] for c in columns]))
         conn.commit()
     except pymysql.MySQLError as error:
         conn.rollback()
