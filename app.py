@@ -284,7 +284,7 @@ def gebruikers():
         <style>body{background:#0b1220;color:#eef4ff;font-family:Arial;padding:40px;max-width:800px;margin:auto}
         a{color:#5eead4}table{width:100%;border-collapse:collapse;background:#141f30;margin:20px 0}
         th,td{padding:10px;border:1px solid #273449;text-align:left}
-        input,select,button{padding:8px;border-radius:6px;border:1px solid #273449;background:#141f30;color:#eef4ff}
+        input,select,button{padding:8px;border-radius:6px;background:#141f30;color:#eef4ff}
         button{background:#5eead4;color:#0b1220;font-weight:bold;cursor:pointer}
         </style></head><body>
         <p>Ingelogd als <b>{{ g }}</b> | <a href="/">Dashboard</a> | <a href="/logout">Uitloggen</a></p>
@@ -299,7 +299,7 @@ def gebruikers():
         <input type="hidden" name="actie" value="toevoegen">
         <input name="gebruikersnaam" placeholder="Naam" required>
         <input type="password" name="wachtwoord" placeholder="Wachtwoord" required>
-        <select name="rol"><option value="gebruiker">gebruiker</option><option value="admin">admin</option></select>
+        <select name='rol'><option>gebruiker</option><option>admin</option></select>
         <button type="submit">Toevoegen</button></form></body></html>""",
         g=session['gebruiker'],
         lijst=lijst,
@@ -447,8 +447,8 @@ def overview():
             for agent in agents:
                 cur.execute(
                     """
-                    SELECT timestamp, cpu_percent, ram_percent, disk_free_gb, disk_percent,
-                           uptime_seconds, process_count, users_logged_in, net_sent_mb, net_recv_mb
+                    SELECT timestamp, cpu_percent, ram_percent, disk_free_gb,
+                           disk_percent, uptime_seconds, process_count, users_logged_in, net_sent_mb, net_recv_mb
                     FROM metingen WHERE agent_id = %s
                     ORDER BY timestamp DESC LIMIT %s
                     """,
